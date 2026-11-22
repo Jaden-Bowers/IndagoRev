@@ -153,6 +153,24 @@ warmups to 3 (range 0–100), and the shuffle seed to 1729.
 
 ## CTest integration and harness tests
 
+The main Linux build includes the same six fixture targets when
+`INDAGO_BUILD_TESTS` is enabled. From a configured main build directory, build
+the verification targets and run:
+
+```sh
+cmake --build <main-build-dir>
+ctest --test-dir <main-build-dir> -R '^indago_anti_dynamic_' --output-on-failure
+```
+
+`indago_anti_dynamic_io` runs the fixtures through `indago runtime io-run` and
+checks output, exit codes, and stored receipts against the fixture expectations.
+The test reports fixture capability denials separately. Builds with a staged
+GDB payload also register `indago_anti_dynamic_debugger`. It requires host
+ptrace permission and exercises strict and observation modes for the tracer
+and zero-limit timing fixtures. It checks numeric `exit_code` values of 10
+and 0, respectively, in both the CLI response and persisted `debug_event`
+evidence.
+
 ```sh
 cmake -S tests/fixtures/anti_dynamic -B out/anti-dynamic-fixtures
 cmake --build out/anti-dynamic-fixtures

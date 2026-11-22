@@ -1,5 +1,6 @@
 #include "indago/runtime.hpp"
 #ifndef _WIN32
+#include <charconv>
 #include <chrono>
 #include <deque>
 #include <fstream>
@@ -151,19 +152,26 @@ public:
     else {
       command("-file-exec-and-symbols "+mi_quote(r.at("file").get<std::string>()));
       if(r.contains("cwd"))command("-environment-cd "+mi_quote(r.at("cwd").get<std::string>()));
-      std::string args="-exec-arguments";
+      const auto argv = r.value("argv", J::array());
       auto shell_literal=[](const std::string &s){std::string out="'";for(char c:s)out+=c=='\''?"'\\''":std::string(1,c);return out+"'";};
       if(r.contains("input_manifest")) {
         command("-interpreter-exec console \"unset environment\"");
         for(auto it=r.at("environment").begin();it!=r.at("environment").end();++it)
           command("-interpreter-exec console "+mi_quote("set environment "+it.key()+" = "+it.value().get<std::string>()));
+      }
+      if (!argv.empty() || r.contains("input_manifest")) {
+        // GDB's shell-free launcher passes quote characters literally.
+        // Use the fixed shell with individually quoted arguments.
         command("-gdb-set startup-with-shell on");
-        args="set args";
-        for(const auto &a:r.value("argv",J::array()))args+=" "+shell_literal(a.get<std::string>());
-        args+=" <"+shell_literal(r.at("stdin_file").get<std::string>())+" >"+shell_literal(r.at("stdout_file").get<std::string>())+" 2>"+shell_literal(r.at("stderr_file").get<std::string>());
-        args="-interpreter-exec console "+mi_quote(args);
-      } else for(const auto &a:r.value("argv",J::array()))args+=" "+mi_quote(a.get<std::string>());
-      command(args);
+        std::string args = "set args";
+        for (const auto &a : argv)
+          args += " " + shell_literal(a.get<std::string>());
+        if (r.contains("input_manifest"))
+          args += " <" + shell_literal(r.at("stdin_file").get<std::string>()) +
+                  " >" + shell_literal(r.at("stdout_file").get<std::string>()) +
+                  " 2>" + shell_literal(r.at("stderr_file").get<std::string>());
+        command("-interpreter-exec console " + mi_quote(args));
+      }
       command("-interpreter-exec console \"starti\"");
     }
     alive_=true;
@@ -186,6 +194,17 @@ public:
     }
     auto reason=n.value("reason","");stopped_=true;
     if(reason=="exited-normally"||reason=="exited"||reason=="exited-signalled") {
+      if (reason == "exited-normally") {
+        e["exit_code"] = 0;
+      } else if (reason == "exited" && n.contains("exit-code")) {
+        // GDB/MI reports the inferior's nonzero exit code in octal.
+        const auto &code = n.at("exit-code").get_ref<const std::string &>();
+        unsigned status{};
+        const auto end = code.data() + code.size();
+        const auto parsed = std::from_chars(code.data(), end, status, 8);
+        if (parsed.ec == std::errc{} && parsed.ptr == end && status <= 255)
+          e["exit_code"] = status;
+      }
       alive_=stopped_=!groups_.empty();e["kind"]=alive_?"process_lifetime_exited":"process_exited";
       if(alive_){auto group=groups_.begin()->first;command("-interpreter-exec console "+mi_quote("inferior "+group.substr(1)));pid_=groups_.begin()->second;refresh_threads();}
     }else {
