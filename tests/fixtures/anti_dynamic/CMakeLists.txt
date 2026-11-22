@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
-project(IndagoAntiDynamicFixtures LANGUAGES C)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  project(IndagoAntiDynamicFixtures LANGUAGES C)
+endif()
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
   message(FATAL_ERROR "These anti-dynamic-analysis fixtures require Linux")
@@ -19,6 +21,10 @@ add_anti_dynamic_fixture(encrypted_records)
 add_anti_dynamic_fixture(timing_guard)
 add_anti_dynamic_fixture(signal_guard)
 add_anti_dynamic_fixture(encrypted_code)
+
+if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  return()
+endif()
 
 include(CTest)
 option(INDAGO_ANTI_ENABLE_GDB_TESTS "Register tests requiring ptrace and GDB" OFF)
