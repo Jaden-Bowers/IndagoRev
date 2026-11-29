@@ -23,7 +23,7 @@ int result_exit_code(std::string_view status) {
     if(status=="invalid_request"||status=="not_found") return 2;
     return 1;
 }
-Json StaticService::capabilities() const {
+Json StaticService::capabilities() {
     Json result{{"schema","indago.capabilities.v2"},{"implementation","C++20"},{"transport","JSON"},{"backends",Json::array()}};
     const auto airece=find_airece(); const auto ghidra=find_ghidra_headless();
     result["backends"].push_back({{"name","airece"},{"available",airece.has_value()},{"executable",airece?Json(airece->string()):Json(nullptr)},{"operations",{"inspect","functions","function","calls","xrefs","slice","path","flow","taint","evidence"}},{"views",{"compact","agent","pseudocode","disassembly","json"}},{"cancellation",true}});

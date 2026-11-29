@@ -24,6 +24,7 @@
 #include <fcntl.h>
 #endif
 
+namespace indago { int mcp_stdio(const fs::path&, const std::string&); }
 namespace {
 using Json=nlohmann::json;
 struct Args {
@@ -81,6 +82,7 @@ Json make_request(const Args& args) {
 }
 void usage() {
     std::cout << "IndagoRev native static and dynamic workbench\n"
+      "  indago mcp --workspace DIR --project NAME (read-only stdio server)\n"
       "  indago benchmark freeze|prepare|coverage|grade|score --request FILE (operator-side, not harness tools)\n"
       "  indago guest capabilities|create|run|reset|show|list|cancel|reconcile|export|prune --request FILE\n"
       "  indago evaluation matrix|record|compare|recipe|show --request FILE (operator-side)\n"
@@ -157,6 +159,10 @@ int main(int argc,char** argv) {
             auto result=indago::query_xair(t,q);std::cout<<result.json;return indago::result_exit_code(result.status);
         }
         Args args(argc,argv);if(args.positional.empty()||args.positional[0]=="help"){usage();return 0;}
+        if(args.positional==std::vector<std::string>{"mcp"}) {
+            try { return indago::mcp_stdio(args.get("workspace",".indago"),args.get("project")); }
+            catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 2; }
+        }
         indago::StaticService service(args.get("workspace",".indago"));auto& store=service.store();
         const auto cmd=args.positional[0];const auto sub=args.positional.size()>1?args.positional[1]:"";
         Json response;int code=0;

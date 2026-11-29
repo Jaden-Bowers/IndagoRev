@@ -5,7 +5,7 @@ class StaticService {
 public:
     explicit StaticService(fs::path workspace): store_(std::move(workspace)) { store_.initialize(); }
     ProjectStore& store() { return store_; }
-    nlohmann::json capabilities() const;
+    static nlohmann::json capabilities();
     nlohmann::json normalize(nlohmann::json request) const;
     nlohmann::json prepare(nlohmann::json request) const;
     nlohmann::json execute(const nlohmann::json& job) const;

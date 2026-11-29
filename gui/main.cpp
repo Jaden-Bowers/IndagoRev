@@ -736,6 +736,14 @@ struct App {
       compareLayout = true;
       resetLayout = true;
     }
+    if (ready && ImGui::Button("Copy MCP client config")) {
+      const auto workspace = (fs::path(wide(analysisFolder)) / L"native").wstring();
+      json server = {{"command", utf8(fs::absolute(fs::path(wide(exe))).wstring())},
+                     {"args", {"mcp", "--workspace", utf8(workspace), "--project", "pair"}}};
+      json config = {{"mcpServers", {{"indagorev", server}}}};
+      ImGui::SetClipboardText(config.dump(2).c_str());
+      status = "Copied MCP configuration for this project";
+    }
     ImGui::BeginDisabled(connected);
     ImGui::TextUnformatted("Project folder");
     ImGui::SetNextItemWidth(-1);

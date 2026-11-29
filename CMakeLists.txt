@@ -128,7 +128,7 @@ endif()
 # Z3 unconditionally creates an uninstall target; upstream Zstd checks for it.
 # Include Zstd afterward to compose both unmodified upstream CMake projects.
 include(cmake/IntegratedZstd.cmake)
-add_executable(indago src/main.cpp)
+add_executable(indago src/main.cpp src/mcp.cpp)
 target_link_libraries(indago PRIVATE indago_core)
 include(cmake/BundledEngines.cmake)
 include(cmake/FullAnalysisProfile.cmake)
@@ -203,6 +203,11 @@ if(INDAGO_BUILD_TESTS)
     target_link_libraries(indago_static_model_tests PRIVATE indago_core)
     add_test(NAME indago_static_model COMMAND indago_static_model_tests)
     if(INDAGO_ENABLE_XAIR)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_test(NAME indago_mcp_stdio COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/mcp_stdio.py" "$<TARGET_FILE:indago>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/xair/XAIR/tests/corpus/phase3/control-flow.pe64")
+        set_tests_properties(indago_mcp_stdio PROPERTIES TIMEOUT 60)
         add_executable(indago_xair_tests tests/xair_query_tests.cpp)
         target_link_libraries(indago_xair_tests PRIVATE indago_core)
         add_dependencies(indago_xair_tests indago)

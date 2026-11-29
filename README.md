@@ -85,6 +85,17 @@ analysis tools and persistent program knowledge, use the optional
 [Pi frontend](agent/README.md). It uses Node and pinned Pi packages alongside the
 native executable.
 
+## MCP client access
+
+Run `indago --workspace DIR mcp --project NAME` as a local stdio server for an
+existing project. In a desktop project, choose **Copy MCP client config** in
+the Project panel and paste the JSON into a client that accepts `mcpServers`.
+The client launches its own reader while the harness continues the investigation.
+
+Tools: `get_capabilities`, `list_functions`, `list_evidence`, and `get_evidence`.
+Lists accept `offset` and `limit` and return `next_offset`. Each call reads the
+current project. Use an evidence ID to retrieve the recorded result.
+
 ## Documentation
 
 - [Current capability contract and build profiles](docs/current-capabilities.md)
