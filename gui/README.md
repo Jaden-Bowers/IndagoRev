@@ -11,7 +11,7 @@ For a double-click folder package, build the GUI/native CLI and run
 runtime and lock-pinned Pi installation. Double-click `IndagoRev.exe` there and
 use **Choose folder**. Keep the whole package together. The packager requires
 pnpm and never overwrites an existing destination; use `-Destination` for a new
-build. The default local LM Studio server must still be running for chat.
+build. For OpenRouter chat, set `OPENROUTER_API_KEY` in the environment before launch.
 
 ```powershell
 cmake -S gui -B out/gui -G "Visual Studio 17 2022" -A x64
@@ -20,8 +20,8 @@ cmake --build out/gui --config Release --parallel 4
 ```
 
 Build the native CLI and install `agent/` dependencies as described in the root
-and agent READMEs. The launcher defaults to `out/build/Release/indago.exe` and
-Node on PATH; `-Executable` and `-Node` override those locations. Ghidra views
+and agent READMEs. The launcher and packager print the CLI and GUI paths they find. Override them with
+`-Executable` and `-GuiExecutable`. Use `-Node` to override Node on PATH. Ghidra views
 require a native build with the existing Ghidra worker available. Alternatively,
 enable `INDAGO_BUILD_GUI` in a root CMake build and build `indago-gui`.
 
@@ -71,7 +71,7 @@ dedicated code panes use Ghidra.
 
 ## Agent settings
 
-Choose LM Studio, OpenRouter or another OpenAI-compatible provider. Set endpoint,
+OpenRouter defaults to `deepseek/deepseek-v4-flash-0731`. You can also select LM Studio or a custom provider. Set endpoint,
 model ID, output-token cap and an API-key environment-variable
 name. Keys themselves are not stored in UI settings or sent on command lines.
 Remote endpoints must use HTTPS; HTTP is accepted for loopback only. A remote

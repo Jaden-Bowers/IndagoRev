@@ -1,12 +1,12 @@
-param([string]$Destination, [string]$Executable, [string]$Node)
+param([string]$Destination, [string]$Executable, [string]$Node, [string]$GuiExecutable)
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
 if(!$Destination){$Destination=Join-Path $repo 'out/IndagoRev-Desktop'}
-if(!$Executable){$Executable=Join-Path $repo 'out/build/Release/indago.exe'}
+. (Join-Path $PSScriptRoot 'gui-paths.ps1')
+$Executable, $gui = Get-GuiBuildPaths $repo $Executable $GuiExecutable
 if(!$Node){$Node=(Get-Command node -ErrorAction Stop).Source}
 $Destination=[IO.Path]::GetFullPath($Destination)
 if(Test-Path -LiteralPath $Destination){throw 'Destination must be new; existing packages are never overwritten.'}
-$gui=Join-Path $repo 'out/gui/Release/indago-gui.exe'
 foreach($file in @($gui,$Executable,$Node)){if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw "Required build/runtime missing: $file"}}
 New-Item -ItemType Directory -Path $Destination,(Join-Path $Destination 'runtime'),(Join-Path $Destination 'agent'),(Join-Path $Destination 'notices') | Out-Null
 Copy-Item -LiteralPath $gui -Destination (Join-Path $Destination 'IndagoRev.exe')

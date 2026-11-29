@@ -223,6 +223,7 @@ static int selectText(ImGuiInputTextCallbackData *d) {
 static bool unsaved = false;
 // The portable mock UI shares this window and renderer, but never calls App's
 // live render path. Keep the flag visible to the native close/resize handler.
+static constexpr char openRouterModel[] = "deepseek/deepseek-v4-flash-0731";
 static bool mockMode = false;
 struct App {
   Bridge bridge;
@@ -235,8 +236,8 @@ struct App {
       contextSource = "Refresh provider to read its configured limit";
   bool analyzePopup = false, initialJump = false, providerLoaded = false;
   std::string prompt, chat, stream,
-      provider = "lmstudio", endpoint = "http://127.0.0.1:1234/v1",
-      model = "huihui-qwen3.8-27b-abliterated", keyEnv;
+      provider = "openrouter", endpoint = "https://openrouter.ai/api/v1",
+      model = openRouterModel, keyEnv = "OPENROUTER_API_KEY";
   int context = 0, output = 2048;
   long long inputTokens = 0, outputTokens = 0, totalOutput = 0;
   double rate = 0;
@@ -507,7 +508,7 @@ struct App {
             auto &s = d["settings"];
             provider = s.value("provider", provider);
             endpoint = s.value("endpoint", endpoint);
-            model = s.value("model", model);
+            model = provider == "openrouter" ? openRouterModel : s.value("model", model);
             keyEnv = s.value("apiKeyEnv", keyEnv);
             output = s.value("outputTokens", output);
           }
@@ -909,12 +910,13 @@ struct App {
       endpoint = choice == 0   ? "http://127.0.0.1:1234/v1"
                  : choice == 1 ? "https://openrouter.ai/api/v1"
                                : "https://api.openai.com/v1";
+      model = choice == 1 ? openRouterModel : choice == 0 ? "huihui-qwen3.8-27b-abliterated" : "";
       keyEnv = choice == 0   ? ""
                : choice == 1 ? "OPENROUTER_API_KEY"
                              : "OPENAI_API_KEY";
     }
     ImGui::InputText("Endpoint", &endpoint);
-    ImGui::InputText("Model ID", &model);
+    ImGui::InputText("Model ID", &model, provider == "openrouter" ? ImGuiInputTextFlags_ReadOnly : 0);
     ImGui::InputText("API key env var", &keyEnv);
     if (ImGui::Button("Refresh provider context") && ready)
       request(providerRequest("provider"));

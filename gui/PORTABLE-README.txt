@@ -15,8 +15,8 @@ and decompiles all discovered functions into continuous listings. Click a line
 to synchronize panes, or Shift-click a range and attach it with AI reference.
 Unmapped instructions and incomplete decompilations remain explicit.
 
-Chat defaults to LM Studio on http://127.0.0.1:1234/v1. Run your local model
-server first, or choose another OpenAI-compatible provider in Agent Settings.
+Chat defaults to OpenRouter. Set OPENROUTER_API_KEY before launching, or
+choose a different provider in Agent Settings.
 The package does not contain model weights, LM Studio, Python, or every optional
 host analysis tool. Remote providers receive the context the agent sends them.
 Set API-key environment variables before launching when using a remote provider.

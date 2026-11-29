@@ -1,13 +1,13 @@
 param(
     [Parameter(Mandatory=$true)][string]$Project,
     [string]$Executable,
-    [string]$Node
+    [string]$Node, [string]$GuiExecutable
 )
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
-if(!$Executable){$Executable=Join-Path $repo 'out/build/Release/indago.exe'}
+. (Join-Path $PSScriptRoot 'gui-paths.ps1')
+$Executable, $gui = Get-GuiBuildPaths $repo $Executable $GuiExecutable
 if(!$Node){$Node=(Get-Command node -ErrorAction Stop).Source}
-$gui=Join-Path $repo 'out/gui/Release/indago-gui.exe'
 $bridge=Join-Path $repo 'agent/desktop.mjs'
 foreach($file in @($Executable,$Node,$gui,$bridge)){if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw "Missing runtime file: $file"}}
 $resolvedProject=(Resolve-Path -LiteralPath $Project).Path

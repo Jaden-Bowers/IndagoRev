@@ -36,6 +36,12 @@ test('Provider errors cannot be reported as a successful chat; settings propagat
  app.config={cwd:dir,state:path.join(dir,'state')};app.file=file;app.native={import:async()=>{}};
  app.providerInfo=async r=>{if(r.endpoint==='http://example.invalid/v1')throw Error('Remote providers require HTTPS');return {contextTokens:8192,source:'mock provider'};};
  await assert.rejects(app.request({op:'chat',text:'Explain n',provider:'custom',endpoint:'https://example.invalid/v1',contextTokens:8192,outputTokens:512,apiKeyEnv:'TEST_KEY'}),/Provider error/);
+ await assert.rejects(app.request({op:'chat',text:'x',provider:'openrouter',model:'wrong'}),/OpenRouter requires/);
+ assert.equal(options.provider,'custom');
  assert.equal(options.contextTokens,8192);assert.equal(options.apiKeyEnv,'TEST_KEY');assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'state/ui.json'))).outputTokens,512);
+ await assert.rejects(app.request({op:'chat',text:'x',provider:'openrouter'}),/Provider error/);
+ assert.equal(options.model,'deepseek/deepseek-v4-flash-0731');
+ assert.equal(options.endpoint,'https://openrouter.ai/api/v1');
+ assert.equal(options.apiKeyEnv,'OPENROUTER_API_KEY');
  await assert.rejects(app.request({op:'chat',text:'x',endpoint:'http://example.invalid/v1'}),/HTTPS/);
 });

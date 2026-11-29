@@ -47,6 +47,11 @@ export class Desktop {
  }
  confined(p){const f=fs.realpathSync(path.resolve(this.config.cwd,p));if(f!==this.config.cwd&&!f.startsWith(this.config.cwd+path.sep))throw Error('File is outside project');return f;}
  async dispatch(r,signal){
+  if ((r.op === 'provider' || r.op === 'chat') && r.provider === 'openrouter') {
+   const model = 'deepseek/deepseek-v4-flash-0731';
+   if (r.model && r.model !== model) throw Error('OpenRouter requires ' + model);
+   r = {...r, model, endpoint:r.endpoint || 'https://openrouter.ai/api/v1', apiKeyEnv:r.apiKeyEnv || 'OPENROUTER_API_KEY'};
+  }
   if(r.op==='init'){
    const cwd=fs.realpathSync(r.cwd),link=path.join(cwd,'.indago-desktop-location.json');
    const saved=fs.existsSync(link)?JSON.parse(fs.readFileSync(link,'utf8')).state:null;
