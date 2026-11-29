@@ -131,3 +131,7 @@ also exercised native functions/decompile/assembly, saved function rename/signat
 variable retyping from int to uint, stale revision rejection, and two real
 local-Qwen conversational turns. Desktop interaction checks exercised source
 navigation, selection attachment, chat and the provider/settings panel.
+
+In the live Project panel, choose **Stacked layout** or **Compare side by side** to arrange the decompiler and disassembler.
+
+Launch `indago-gui.exe --mock` to explore the stacked and compare layouts with sample data. Run without the flag for the live Windows workbench.
