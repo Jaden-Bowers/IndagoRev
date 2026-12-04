@@ -91,6 +91,7 @@ native executable.
 
 ## Documentation
 
+- [Human handbook](human-docs/README.md) — start here if you are new to the project
 - [Current capability contract and build profiles](docs/current-capabilities.md)
 - [Terminal workbench (TUI) and its pty tests](docs/terminal-workbench.md)
 - [Terminal workbench internals and test harness](docs/terminal-workbench-development.md)
