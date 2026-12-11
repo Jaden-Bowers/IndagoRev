@@ -1,3 +1,4 @@
+#include "credits.hpp"
 #include "workbench.hpp"
 #include "mock_workbench.hpp"
 #include "imgui.h"
@@ -313,6 +314,7 @@ void DrawInspector() {
   if (!ImGui::BeginTabBar("Inspector tabs")) return;
   if (ImGui::BeginTabItem("Evidence")) { DrawEvidence(); ImGui::EndTabItem(); }
   if (ImGui::BeginTabItem("Edits")) { DrawEdits(); ImGui::EndTabItem(); }
+  if (ImGui::BeginTabItem("Credits")) { DrawProjectCredits(); ImGui::EndTabItem(); }
   if (ImGui::BeginTabItem("Activity")) {
     for (auto it = model.activity.rbegin(); it != model.activity.rend(); ++it) Wrapped(*it);
     ImGui::EndTabItem();

@@ -1,3 +1,4 @@
+#include "credits.hpp"
 #include "imgui.h"
 #include "imgui_impl_dx11.h"
 #include "imgui_impl_win32.h"
@@ -722,6 +723,7 @@ struct App {
       ImGui::DockBuilderDockWindow("Disassembler", bottom);
       ImGui::DockBuilderDockWindow("Agent Chat", right);
       ImGui::DockBuilderDockWindow("Agent Settings", right);
+      ImGui::DockBuilderDockWindow("Credits", right);
       ImGui::DockBuilderDockWindow("Evidence / Edits", bottom);
       ImGui::DockBuilderFinish(dock);
       resetLayout = false;
@@ -902,6 +904,11 @@ struct App {
     std::string evidence = detail.dump(2);
     ImGui::InputTextMultiline("##evidence", &evidence, ImVec2(-1, -1),
                               ImGuiInputTextFlags_ReadOnly);
+    ImGui::End();
+    if (auto *chatWindow = ImGui::FindWindowByName("Agent Chat"))
+      ImGui::SetNextWindowDockID(chatWindow->DockId, ImGuiCond_FirstUseEver);
+    if (ImGui::Begin("Credits"))
+      DrawProjectCredits();
     ImGui::End();
     ImGui::Begin("Agent Settings");
     ImGui::TextWrapped(
